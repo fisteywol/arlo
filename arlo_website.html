@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arlo - Discord Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #ff3e3e;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.15s ease;
+            background: radial-gradient(circle, rgba(255, 62, 62, 0.3) 0%, transparent 70%);
+            box-shadow: 0 0 20px rgba(255, 62, 62, 0.5);
+        }
+
+        #cursor-trail {
+            width: 10px;
+            height: 10px;
+            background: #ff3e3e;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(30, 30, 30, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(255, 62, 62, 0.2);
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: #ff3e3e;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        nav a:hover::before {
+            width: 100%;
+        }
+
+        nav a:hover {
+            color: #ff3e3e;
+            transform: translateY(-2px);
+        }
+
+        nav a.active {
+            background: rgba(255, 62, 62, 0.2);
+            color: #ff3e3e;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        /* Page Sections */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ff3e3e 0%, #ff7070 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                filter: drop-shadow(0 0 10px rgba(255, 62, 62, 0.5));
+            }
+            50% {
+                filter: drop-shadow(0 0 20px rgba(255, 62, 62, 0.8));
+            }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #ccc;
+            margin-bottom: 2rem;
+        }
+
+        /* Staff Cards */
+        .staff-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .staff-card {
+            background: rgba(40, 40, 40, 0.8);
+            border: 2px solid rgba(255, 62, 62, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .staff-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: #ff3e3e;
+            box-shadow: 0 10px 40px rgba(255, 62, 62, 0.4);
+        }
+
+        .staff-card h3 {
+            color: #ff3e3e;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .staff-card p {
+            color: #aaa;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, #ff3e3e 0%, #ff1a1a 100%);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 62, 62, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.5s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 62, 62, 0.6);
+        }
+
+        /* Resource Boxes */
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .resource-box {
+            background: linear-gradient(135deg, rgba(255, 62, 62, 0.1) 0%, rgba(40, 40, 40, 0.9) 100%);
+            border: 2px solid rgba(255, 62, 62, 0.3);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .resource-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 62, 62, 0.1) 0%, transparent 70%);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .resource-box:hover::before {
+            opacity: 1;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .resource-box:hover {
+            transform: scale(1.05) translateY(-10px);
+            border-color: #ff3e3e;
+            box-shadow: 0 15px 50px rgba(255, 62, 62, 0.5);
+        }
+
+        .resource-box h3 {
+            font-size: 1.8rem;
+            color: #ff3e3e;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .resource-box p {
+            color: #ccc;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .resource-box a {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: #ff3e3e;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .resource-box a:hover {
+            background: #ff1a1a;
+            transform: scale(1.1);
+        }
+
+        /* Staff List */
+        .staff-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .staff-item {
+            background: rgba(40, 40, 40, 0.8);
+            border-left: 4px solid #ff3e3e;
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.5s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .staff-item:hover {
+            transform: translateX(10px);
+            background: rgba(50, 50, 50, 0.9);
+            box-shadow: -5px 0 20px rgba(255, 62, 62, 0.3);
+        }
+
+        .staff-item h3 {
+            color: #ff3e3e;
+            margin-bottom: 0.3rem;
+        }
+
+        .staff-item p {
+            color: #aaa;
+        }
+
+        /* FAQ Section */
+        .faq-container {
+            margin: 3rem 0;
+        }
+
+        .faq-item {
+            background: rgba(40, 40, 40, 0.8);
+            border: 2px solid rgba(255, 62, 62, 0.3);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .faq-item:hover {
+            border-color: #ff3e3e;
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff3e3e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: rgba(255, 62, 62, 0.1);
+        }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-question::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            color: #ccc;
+            padding: 0 1.5rem;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+            padding: 0 1.5rem 1.5rem 1.5rem;
+        }
+
+        /* Section Titles */
+        h2 {
+            font-size: 2.5rem;
+            color: #ff3e3e;
+            margin-bottom: 2rem;
+            text-align: center;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .info-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #ccc;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+            }
+
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+    <div id="cursor-trail"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="#home" class="nav-link active">Home</a></li>
+            <li><a href="#about" class="nav-link">About</a></li>
+            <li><a href="#resources" class="nav-link">Resources</a></li>
+            <li><a href="#staff" class="nav-link">Staff</a></li>
+            <li><a href="#faq" class="nav-link">FAQ</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- HOME PAGE -->
+        <div id="home" class="page active">
+            <div class="hero">
+                <h1>Arlo</h1>
+                <p>Your Ultimate Discord Bot Experience</p>
+            </div>
+
+            <p class="info-text">
+                Welcome to Arlo! We're dedicated to providing the best Discord bot solutions for your server. 
+                Our team works tirelessly to deliver exceptional features and support to enhance your community experience.
+            </p>
+
+            <h2>Key Staff Members</h2>
+            <div class="staff-grid">
+                <div class="staff-card">
+                    <h3>Ollie M</h3>
+                    <p>Founder</p>
+                </div>
+                <div class="staff-card">
+                    <h3>William O</h3>
+                    <p>Server Technician and Data Manager</p>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <a href="https://discord.gg/Rd5HutFgYy" class="btn" target="_blank">Join Discord Server</a>
+                <a href="https://discord.com/oauth2/authorize?client_id=1361315576760242249" class="btn" target="_blank">Add Our Bot</a>
+            </div>
+        </div>
+
+        <!-- ABOUT PAGE -->
+        <div id="about" class="page">
+            <div class="hero">
+                <h1>About Arlo</h1>
+                <p>Learn more about our mission and team</p>
+            </div>
+
+            <p class="info-text">
+                Arlo is a cutting-edge Discord bot designed to revolutionize server management and enhance community engagement. 
+                Founded with a vision to provide seamless automation and powerful moderation tools, we've grown into a trusted 
+                solution for Discord servers of all sizes. Our commitment to excellence drives us to continuously innovate and 
+                deliver features that make server administration effortless and enjoyable.
+            </p>
+
+            <p class="info-text">
+                Our team comprises dedicated professionals who are passionate about creating the best possible experience for our users. 
+                We believe in transparency, reliability, and exceptional support. Whether you're running a small community or a massive 
+                server, Arlo adapts to your needs with customizable features and intuitive controls. Join thousands of satisfied server 
+                owners who have made Arlo their bot of choice.
+            </p>
+
+            <h2>Meet Our Team</h2>
+            <div class="staff-grid">
+                <div class="staff-card">
+                    <h3>Ollie M</h3>
+                    <p>Founder</p>
+                </div>
+                <div class="staff-card">
+                    <h3>William O</h3>
+                    <p>Server Technician and Data Manager</p>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <a href="https://discord.gg/Rd5HutFgYy" class="btn" target="_blank">Join Discord Server</a>
+                <a href="https://discord.com/oauth2/authorize?client_id=1361315576760242249" class="btn" target="_blank">Add Our Bot</a>
+                <a href="https://discord.gg/3A8kakMmtt" class="btn" target="_blank">FH Development</a>
+            </div>
+        </div>
+
+        <!-- RESOURCES PAGE -->
+        <div id="resources" class="page">
+            <div class="hero">
+                <h1>Resources</h1>
+                <p>Everything you need to get started with Arlo</p>
+            </div>
+
+            <p class="info-text">
+                Access our comprehensive documentation and support guides to make the most of Arlo. 
+                Whether you're setting up for the first time or need help with advanced features, we've got you covered.
+            </p>
+
+            <div class="resource-grid">
+                <div class="resource-box">
+                    <h3>Main Guide</h3>
+                    <p>Complete documentation covering all Arlo features, setup instructions, and best practices for your server.</p>
+                    <a href="https://docs.google.com/document/d/1URIrxhPIvoj2trXp7iSNPVdPuO_MgyrqamJ_OLJIegE/edit?usp=sharing" target="_blank">View Main Guide</a>
+                </div>
+                <div class="resource-box">
+                    <h3>Support Guide</h3>
+                    <p>Troubleshooting tips, FAQs, and step-by-step solutions to common issues you might encounter.</p>
+                    <a href="https://docs.google.com/document/d/1YgAxbeqHlsmNz6o8tkpxnPuhsa2GdwH7SGLQwSdfSx4/edit?usp=sharing" target="_blank">View Support Guide</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- STAFF PAGE -->
+        <div id="staff" class="page">
+            <div class="hero">
+                <h1>Our Staff Team</h1>
+                <p>Meet the people who make Arlo possible</p>
+            </div>
+
+            <div class="staff-list">
+                <!-- To add a new staff member, copy the div below and modify the name and role -->
+                <div class="staff-item">
+                    <h3>Ollie M</h3>
+                    <p>Founder</p>
+                </div>
+
+                <div class="staff-item">
+                    <h3>William O</h3>
+                    <p>Server Technician and Data Manager</p>
+                </div>
+
+                <div class="staff-item">
+                    <h3>Destiny</h3>
+                    <p>Managing Director</p>
+                </div>
+	
+                <div class="staff-item">
+                    <h3>Ducky</h3>
+                    <p>Head of Client Support</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- FAQ PAGE -->
+        <div id="faq" class="page">
+            <div class="hero">
+                <h1>Frequently Asked Questions</h1>
+                <p>Find answers to common questions</p>
+            </div>
+
+            <div class="faq-container">
+               <div class="faq-item">
+                    <div class="faq-question">How do I add Arlo to my server?</div>
+                    <div class="faq-answer">
+                        Click the "Add Our Bot" button on any page and authorize Arlo with the necessary permissions. 
+                        Once added, use the setup command to configure Arlo for your server's specific needs.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Is Arlo free to use?</div>
+                    <div class="faq-answer">
+                        Yes! Arlo offers a comprehensive free tier with essential features. Premium features are available 
+                        for servers looking for advanced functionality and priority support.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">How do I get support?</div>
+                    <div class="faq-answer">
+                        Join our Discord server and open a support ticket. Our team is available to help you with any 
+                        questions or issues you may encounter. You can also check our Support Guide in the Resources section.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">What features does Arlo offer?</div>
+                    <div class="faq-answer">
+                        Arlo includes moderation tools, auto-moderation, custom commands, welcome messages, logging, 
+                        role management, and much more. Check our Main Guide for a complete feature list.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Can I customize Arlo's commands?</div>
+                    <div class="faq-answer">
+                        Unfortinatly not! Arlo developers are thinking of making this a feature but for the time bieng we do not support custom commands.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">How can I become a staff member?</div>
+                    <div class="faq-answer">
+                        To become a staff member, join our discord server and head to the support channel!
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        const cursorTrail = document.getElementById('cursor-trail');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            setTimeout(() => {
+                cursorTrail.style.left = e.clientX + 'px';
+                cursorTrail.style.top = e.clientY + 'px';
+            }, 50);
+        });
+
+        // Navigation
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+
+                // Update active states
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+
+                // Show target page
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                    if (page.id === targetId) {
+                        page.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        // FAQ Accordion
+        const faqItems = document.querySelectorAll('.faq-item');
+
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+            question.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                
+                // Close all FAQ items
+                faqItems.forEach(faq => faq.classList.remove('active'));
+                
+                // Open clicked item if it wasn't active
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // Animate elements on scroll
+        const animateOnScroll = () => {
+            const elements = document.querySelectorAll('.staff-card, .resource-box, .staff-item, .faq-item');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementBottom = element.getBoundingClientRect().bottom;
+                
+                if (elementTop < window.innerHeight && elementBottom > 0) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        };
+
+        window.addEventListener('scroll', animateOnScroll);
+        animateOnScroll();
+    </script>
+</body>
+</html>
