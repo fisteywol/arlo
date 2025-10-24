@@ -494,24 +494,6 @@
     </style>
 </head>
 <body>
-
-	 <!-- Discord Embed Meta Tags -->
-    <meta property="og:title" content="Arlo - Discord Managment Bot">
-    <meta property="og:description" content="All in one discord manager bot!">
-    <meta property="og:image" content="https://media.discordapp.net/attachments/1431016529205395620/1431020394390749305/XJkrRYt.png?ex=68fc8dd9&is=68fb3c59&hm=945cea4b67e44c86ac88a863646a75c5930abf70073dbfef3c74b6bf6fa2c10c&=&format=webp&quality=lossless">
-    <meta property="og:url" content="https://arlo-tech.netlify.app/">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="DMiner">
-    <meta name="theme-color" content="#000000">
-    
-    <!-- Twitter Card Meta Tags -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Arlo - Discord Managment Bot">
-    <meta name="twitter:description" content="All in one discord manager bot!">
-    <meta name="twitter:image" content="https://media.discordapp.net/attachments/1431016529205395620/1431020394390749305/XJkrRYt.png?ex=68fc8dd9&is=68fb3c59&hm=945cea4b67e44c86ac88a863646a75c5930abf70073dbfef3c74b6bf6fa2c10c&=&format=webp&quality=lossless">
-    
-
-	
     <!-- Custom Cursor -->
     <div id="cursor"></div>
     <div id="cursor-trail"></div>
@@ -632,12 +614,10 @@
             </div>
 
             <div class="staff-list">
-                <!-- To add a new staff member, copy the div below and modify the name and role -->
                 <div class="staff-item">
                     <h3>Ollie M</h3>
-                    <p>Founder</p>
+                    <p>Founder and Developer</p>
                 </div>
-
                 <div class="staff-item">
                     <h3>William O</h3>
                     <p>Server Technician and Data Manager</p>
@@ -647,12 +627,12 @@
                     <h3>Destiny</h3>
                     <p>Managing Director</p>
                 </div>
-	
+
                 <div class="staff-item">
                     <h3>Ducky</h3>
-                    <p>Head of Client Support</p>
+                    <p>Head of Support</p>
                 </div>
-
+				
             </div>
         </div>
 
@@ -664,7 +644,7 @@
             </div>
 
             <div class="faq-container">
-               <div class="faq-item">
+                <div class="faq-item">
                     <div class="faq-question">How do I add Arlo to my server?</div>
                     <div class="faq-answer">
                         Click the "Add Our Bot" button on any page and authorize Arlo with the necessary permissions. 
@@ -699,18 +679,17 @@
                 <div class="faq-item">
                     <div class="faq-question">Can I customize Arlo's commands?</div>
                     <div class="faq-answer">
-                        Unfortinatly not! Arlo developers are thinking of making this a feature but for the time bieng we do not support custom commands.
+                        No. Currently Arlo does not offer a feature for custom commands.
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question">How can I become a staff member?</div>
+                    <div class="faq-question">How can I be a staff member?</div>
                     <div class="faq-answer">
-                        To become a staff member, join our discord server and head to the support channel!
+                        Head to discord - support and open a ticket!
                     </div>
                 </div>
-
-
+				
             </div>
         </div>
     </div>
@@ -721,13 +700,10 @@
         const cursorTrail = document.getElementById('cursor-trail');
 
         document.addEventListener('mousemove', (e) => {
-            cursor.style.left = e.clientX + 'px';
-            cursor.style.top = e.clientY + 'px';
-            
-            setTimeout(() => {
-                cursorTrail.style.left = e.clientX + 'px';
-                cursorTrail.style.top = e.clientY + 'px';
-            }, 50);
+            cursor.style.left = (e.clientX - 15) + 'px';
+            cursor.style.top = (e.clientY - 15) + 'px';
+            cursorTrail.style.left = (e.clientX - 5) + 'px';
+            cursorTrail.style.top = (e.clientY - 5) + 'px';
         });
 
         // Navigation
